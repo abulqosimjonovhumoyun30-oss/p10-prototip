@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P10 — O‘quv markazida kursga yozilish va guruh boshqaruvi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 min-h-screen flex flex-col">
+  <!-- Yuqori navigatsiya va loyiha ma'lumotlari paneli -->
+  <header class="bg-[#14532d] text-white border-b border-emerald-900/40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-400 text-emerald-950">
+            P10 • DIK1305
+          </span>
+          <span class="text-xs sm:text-sm text-emerald-100/90">
+            Dasturiy injiniringga kirish — Arxitektura va UI/UX prototipi
+          </span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-1">
+          O‘quv markazida kursga yozilish va guruh boshqaruvi
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="text-left md:text-right bg-emerald-950/60 border border-emerald-700/60 rounded-xl px-3 py-2 text-xs">
+          <div class="font-semibold text-white">Abilqosimjonov Humoyun</div>
+          <div class="text-emerald-200">Guruh: SWE 102</div>
+        </div>
+        <button
+          id="resetDemoBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#14532d] hover:bg-emerald-50 active:scale-[0.99] transition shadow-sm cursor-pointer"
+          title="Barcha demo guruhlar va yozilishlarni boshlang‘ich holatga qaytarish"
+        >
+          Demo ma’lumotlarni tiklash
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Asosiy ish maydoni -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Biznes qoida (B01) qisqa eslatmasi -->
+    <section class="mb-6 bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-[#14532d]">
+              BIZNES QOIDA B01
+            </span>
+            <h2 class="text-sm sm:text-base font-bold text-stone-800">
+              Guruh sig‘imi va takroriy yozilish nazorati
+            </h2>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Guruhda bo‘sh o‘rin bo‘lsa (<code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800">band &lt; sig‘im</code>) va telefon raqami ushbu guruhga avval yozilmagan bo‘lsa — ariza <strong>qabul qilinadi (E02)</strong>. Guruh to‘la bo‘lsa yoki raqam takrorlansa — <strong>rad etiladi (E03)</strong>, mavjud ro‘yxat o‘zgarmaydi va muqobil bo‘sh guruh taklif etiladi.
+          </p>
+        </div>
+        <div id="liveSummaryBadges" class="flex flex-wrap sm:flex-nowrap gap-2 shrink-0"></div>
+      </div>
+    </section>
+
+    <!-- Ikki ustunli asosiy grid: Chapda E01 + E02/E03, O‘ngda E04 Admin paneli -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Chap ustun: E01 Ariza formasi va E02/E03 Natija holatlari -->
+      <section class="lg:col-span-6 space-y-6">
+        <div class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-stone-100">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#16a34a]">Ekran E01</span>
+              <h2 class="text-lg font-bold text-stone-900">Kurs va guruhga yozilish formasi</h2>
+            </div>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600">
+              Mahalliy saqlash (on)
+            </span>
+          </div>
+
+          <form id="enrollmentForm" class="mt-5 space-y-4" novalidate>
+            <div>
+              <label for="studentName" class="block text-sm font-semibold text-stone-700 mb-1.5">
+                O‘quvchi F.I.Sh. <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="studentName"
+                name="studentName"
+                type="text"
+                placeholder="Masalan: Azizbek Karimov"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#16a34a] focus:border-[#16a34a] transition"
+              />
+            </div>
+
+            <div>
+              <label for="studentPhone" class="block text-sm font-semibold text-stone-700 mb-1.5">
+                Telefon raqami <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="studentPhone"
+                name="studentPhone"
+                type="tel"
+                placeholder="Masalan: +998901234567"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#16a34a] focus:border-[#16a34a] transition"
+              />
+              <p class="text-xs text-stone-500 mt-1">
+                Maslahat: dublikatni sinash uchun <code class="bg-stone-100 px-1 rounded">+998901112233</code> raqamini <em>Frontend #1</em> guruhiga yuborib ko‘ring.
+              </p>
+            </div>
+
+            <div>
+              <label for="groupSelect" class="block text-sm font-semibold text-stone-700 mb-1.5">
+                Kurs va guruhni tanlang (jonli bo‘sh o‘rinlar)
+              </label>
+              <select
+                id="groupSelect"
+                name="groupSelect"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#16a34a] focus:border-[#16a34a] transition"
+              ></select>
+              <div id="selectedGroupMeta" class="mt-2.5 p-3 rounded-xl bg-stone-50 border border-stone-200/80 text-xs text-stone-600"></div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 px-4 rounded-xl bg-[#16a34a] hover:bg-[#14532d] text-white font-bold text-sm shadow-sm active:scale-[0.99] transition cursor-pointer"
+            >
+              Kursga yozilish
+            </button>
+          </form>
+        </div>
+
+        <!-- E02 / E03 Natija ekrani konteyneri -->
+        <div id="outcomeContainer" aria-live="polite"></div>
+      </section>
+
+      <!-- O‘ng ustun: E04 Administrator guruh boshqaruvi paneli -->
+      <section class="lg:col-span-6 space-y-6">
+        <div class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-stone-100">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#14532d]">Ekran E04 • Admin</span>
+              <h2 class="text-lg font-bold text-stone-900">Guruhlar va sig‘im boshqaruvi</h2>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-[#14532d] border border-emerald-200">
+              Jonli holat va ro‘yxat
+            </span>
+          </div>
+
+          <!-- Guruhlar ro'yxati va sig'imni sozlash -->
+          <div id="adminGroupsList" class="mt-5 space-y-4"></div>
+
+          <!-- Yangi guruh qo'shish formasi -->
+          <div class="mt-6 pt-5 border-t border-stone-200">
+            <h3 class="text-sm font-bold text-stone-800 mb-3">
+              Yangi guruh qo‘shish
+            </h3>
+            <form id="addGroupForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3" novalidate>
+              <div class="sm:col-span-5">
+                <label for="newGroupName" class="block text-xs font-semibold text-stone-600 mb-1">
+                  Kurs / Guruh nomi
+                </label>
+                <input
+                  id="newGroupName"
+                  type="text"
+                  placeholder="Masalan: UX/UI Dizayn #1"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#16a34a] focus:border-[#16a34a]"
+                />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="newGroupSchedule" class="block text-xs font-semibold text-stone-600 mb-1">
+                  Dars jadvali
+                </label>
+                <input
+                  id="newGroupSchedule"
+                  type="text"
+                  placeholder="Masalan: Sesh-Pay-Shan 18:00"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#16a34a] focus:border-[#16a34a]"
+                />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="newGroupCapacity" class="block text-xs font-semibold text-stone-600 mb-1">
+                  Sig‘im (limit)
+                </label>
+                <input
+                  id="newGroupCapacity"
+                  type="number"
+                  min="1"
+                  max="50"
+                  value="5"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#16a34a] focus:border-[#16a34a]"
+                />
+              </div>
+              <div id="addGroupFeedback" class="sm:col-span-12"></div>
+              <div class="sm:col-span-12">
+                <button
+                  type="submit"
+                  class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#14532d] hover:bg-emerald-950 text-white text-sm font-semibold transition cursor-pointer"
+                >
+                  + Guruh qo‘shish
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-stone-200 py-4 text-xs text-stone-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
+      <span>P10 — O‘quv markazida kursga yozilish va guruh boshqaruvi • DIK1305</span>
+      <span>Abilqosimjonov Humoyun (SWE 102) • Ma’lumotlar brauzerda saqlanadi</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * P10 interaktiv prototip holati va localStorage bilan ishlash moduli.
+     * Sahifa yangilanganda guruhlar, sig'im o'zgarishlari va yozilgan o'quvchilar saqlanadi.
+     */
+    const STORAGE_KEY = "p10_educenter_groups_v1";
+
+    function createInitialGroups() {
+      return [
+        {
+          id: "grp-frontend-1",
+          course: "Frontend dasturlash",
+          name: "Frontend #1 (React)",
+          schedule: "Dush-Chor-Jum • 09:00",
+          capacity: 5,
+          students: [
+            {
+              fullName: "Jasurbek Rustamov",
+              phone: "+998901112233",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            },
+            {
+              fullName: "Madina Olimova",
+              phone: "+998902223344",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            },
+            {
+              fullName: "Diyorbek Tursunov",
+              phone: "+998903334455",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            },
+            {
+              fullName: "Shahnoza Xoliqova",
+              phone: "+998904445566",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            },
+            {
+              fullName: "Bekzod Nazarov",
+              phone: "+998905556677",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            }
+          ]
+        },
+        {
+          id: "grp-frontend-2",
+          course: "Frontend dasturlash",
+          name: "Frontend #2 (React)",
+          schedule: "Sesh-Pay-Shan • 14:00",
+          capacity: 5,
+          students: [
+            {
+              fullName: "Kamola Saidova",
+              phone: "+998911234501",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            },
+            {
+              fullName: "Timur Abdullayev",
+              phone: "+998911234502",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            },
+            {
+              fullName: "Nilufar Qodirova",
+              phone: "+998911234503",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            }
+          ]
+        },
+        {
+          id: "grp-python-1",
+          course: "Backend dasturlash",
+          name: "Python Backend #1",
+          schedule: "Dush-Chor-Jum • 16:00",
+          capacity: 5,
+          students: [
+            {
+              fullName: "Sardorbek Yo‘ldoshev",
+              phone: "+998931234510",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            },
+            {
+              fullName: "Aziza Mahmudova",
+              phone: "+998931234511",
+              enrolledAt: "Boshlang‘ich ro‘yxat"
+            }
+          ]
+        }
+      ];
+    }
+
+    function normalizePhone(raw) {
+      return (raw || "").replace(/[^\d+]/g, "").trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function loadGroups() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialGroups();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          return createInitialGroups();
+        }
+        return parsed;
+      } catch (err) {
+        return createInitialGroups();
+      }
+    }
+
+    function saveGroups(groups) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+      } catch (err) {
+        // Brauzer storage cheklovida ilova ishlashda davom etadi
+      }
+    }
+
+    let groups = loadGroups();
+    let selectedGroupId = groups[0]?.id || "";
+    let lastOutcome = null; // { type: 'approved' | 'rejected', reasonCode?: 'full' | 'duplicate', ... }
+
+    // DOM elementlari
+    const groupSelectEl = document.getElementById("groupSelect");
+    const selectedGroupMetaEl = document.getElementById("selectedGroupMeta");
+    const outcomeContainerEl = document.getElementById("outcomeContainer");
+    const adminGroupsListEl = document.getElementById("adminGroupsList");
+    const liveSummaryBadgesEl = document.getElementById("liveSummaryBadges");
+    const enrollmentFormEl = document.getElementById("enrollmentForm");
+    const studentNameInput = document.getElementById("studentName");
+    const studentPhoneInput = document.getElementById("studentPhone");
+    const addGroupFormEl = document.getElementById("addGroupForm");
+    const addGroupFeedbackEl = document.getElementById("addGroupFeedback");
+    const resetDemoBtnEl = document.getElementById("resetDemoBtn");
+
+    function getGroupById(id) {
+      return groups.find((g) => g.id === id) || null;
+    }
+
+    function findAlternativeOpenGroup(excludeGroupId) {
+      return groups.find((g) => g.id !== excludeGroupId && g.students.length < g.capacity) || null;
+    }
+
+    function renderSummaryBadges() {
+      const totalGroups = groups.length;
+      const openGroups = groups.filter((g) => g.students.length < g.capacity).length;
+      const totalEnrolled = groups.reduce((sum, g) => sum + g.students.length, 0);
+      const totalCapacity = groups.reduce((sum, g) => sum + g.capacity, 0);
+
+      liveSummaryBadgesEl.innerHTML = `
+        <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-[#14532d] border border-emerald-200">
+          Ochiq guruhlar: ${openGroups}/${totalGroups}
+        </span>
+        <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">
+          Jami o‘rin: ${totalEnrolled}/${totalCapacity}
+        </span>
+      `;
+    }
+
+    function renderGroupSelect() {
+      if (!groups.length) {
+        groupSelectEl.innerHTML = `<option value="">Guruhlar mavjud emas</option>`;
+        selectedGroupMetaEl.innerHTML = `Yangi guruh qo‘shish uchun o‘ng paneldagi formadan foydalaning.`;
+        return;
+      }
+
+      if (!getGroupById(selectedGroupId)) {
+        selectedGroupId = groups[0].id;
+      }
+
+      groupSelectEl.innerHTML = groups
+        .map((g) => {
+          const enrolled = g.students.length;
+          const free = Math.max(0, g.capacity - enrolled);
+          const statusText =
+            free > 0
+              ? `${free} ta bo‘sh joy (${enrolled}/${g.capacity})`
+              : `TO‘LA (${enrolled}/${g.capacity})`;
+          return `<option value="${escapeHtml(g.id)}" ${g.id === selectedGroupId ? "selected" : ""}>
+            ${escapeHtml(g.name)} — ${escapeHtml(g.schedule)} [${statusText}]
+          </option>`;
+        })
+        .join("");
+
+      const current = getGroupById(selectedGroupId);
+      if (current) {
+        const enrolled = current.students.length;
+        const free = Math.max(0, current.capacity - enrolled);
+        const isFull = enrolled >= current.capacity;
+        selectedGroupMetaEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-semibold text-stone-800">${escapeHtml(current.course)}</span> •
+              <span>${escapeHtml(current.schedule)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+              isFull ? "bg-red-100 text-red-800" : "bg-emerald-100 text-[#14532d]"
+            }">
+              ${isFull ? `To‘la (${enrolled}/${current.capacity})` : `${free} ta bo‘sh o‘rin (${enrolled}/${current.capacity})`}
+            </span>
+          </div>
+        `;
+      }
+    }
+
+    function renderOutcome() {
+      if (!lastOutcome) {
+        outcomeContainerEl.innerHTML = "";
+        return;
+      }
+
+      if (lastOutcome.type === "approved") {
+        outcomeContainerEl.innerHTML = `
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#16a34a] text-white">
+                  E02 • TASDIQLANDI
+                </span>
+                <h3 class="text-lg font-bold text-[#14532d] mt-1.5">
+                  Guruhga muvaffaqiyatli yozildingiz!
+                </h3>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white text-[#14532d] border border-emerald-200">
+                Band o‘rin +1
+              </span>
+            </div>
+
+            <div class="bg-white/90 border border-emerald-200/80 rounded-xl p-4 space-y-2 text-sm text-stone-800">
+              <div class="flex justify-between gap-2">
+                <span class="text-stone-500">O‘quvchi F.I.Sh.:</span>
+                <span class="font-semibold">${escapeHtml(lastOutcome.studentName)}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-stone-500">Telefon raqami:</span>
+                <span class="font-semibold">${escapeHtml(lastOutcome.phone)}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-stone-500">Guruh:</span>
+                <span class="font-semibold">${escapeHtml(lastOutcome.groupName)}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-stone-500">Dars jadvali:</span>
+                <span class="font-medium">${escapeHtml(lastOutcome.schedule)}</span>
+              </div>
+              <div class="flex justify-between gap-2 pt-2 border-t border-stone-100">
+                <span class="text-stone-500">Yangilangan sig‘im:</span>
+                <span class="font-bold text-[#14532d]">${lastOutcome.enrolled}/${lastOutcome.capacity}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                id="newApplicationBtn"
+                class="px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-100/60 text-[#14532d] border border-emerald-300 text-sm font-semibold transition cursor-pointer"
+              >
+                Yangi ariza kiritish
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("newApplicationBtn")?.addEventListener("click", () => {
+          studentNameInput.value = "";
+          studentPhoneInput.value = "";
+          lastOutcome = null;
+          renderOutcome();
+          studentNameInput.focus();
+        });
+        return;
+      }
+
+      if (lastOutcome.type === "rejected") {
+        const altGroup = findAlternativeOpenGroup(lastOutcome.groupId);
+        outcomeContainerEl.innerHTML = `
+          <div class="bg-red-50 border-2 border-red-300 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-600 text-white">
+                  E03 • RAD ETILDI
+                </span>
+                <h3 class="text-lg font-bold text-red-900 mt-1.5">
+                  ${escapeHtml(lastOutcome.title)}
+                </h3>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white text-red-800 border border-red-200">
+                Ma’lumot o‘zgarmadi
+              </span>
+            </div>
+
+            <div class="bg-white/95 border border-red-200 rounded-xl p-4 space-y-2 text-sm text-red-950">
+              <p><strong>Sabab:</strong> ${escapeHtml(lastOutcome.reason)}</p>
+              <p class="text-xs text-stone-600">
+                <strong>Ma’lumotlar yaxlitligi:</strong> Guruhdagi mavjud o‘quvchilar ro‘yxati va band o‘rinlar soni o‘zgartirilmadi.
+              </p>
+              <p class="text-xs font-semibold text-red-900 pt-1">
+                Keyingi amal: ${escapeHtml(lastOutcome.nextActionText)}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              ${
+                altGroup
+                  ? `<button
+                      type="button"
+                      id="switchAltGroupBtn"
+                      class="px-4 py-2.5 rounded-xl bg-[#14532d] hover:bg-emerald-950 text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+                    >
+                      ${escapeHtml(altGroup.name)} guruhiga o‘tish (${altGroup.students.length}/${altGroup.capacity})
+                    </button>`
+                  : ""
+              }
+              <button
+                type="button"
+                id="returnToFormBtn"
+                class="px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-sm font-semibold transition cursor-pointer"
+              >
+                Formaga qaytish
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("switchAltGroupBtn")?.addEventListener("click", () => {
+          if (!altGroup) return;
+          selectedGroupId = altGroup.id;
+          lastOutcome = null;
+          renderGroupSelect();
+          renderOutcome();
+          studentNameInput.focus();
+        });
+
+        document.getElementById("returnToFormBtn")?.addEventListener("click", () => {
+          lastOutcome = null;
+          renderOutcome();
+          studentNameInput.focus();
+        });
+      }
+    }
+
+    function renderAdminGroups() {
+      if (!groups.length) {
+        adminGroupsListEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-500 text-center">
+            Hozircha guruhlar yo‘q. Quyidagi formadan yangi guruh qo‘shing.
+          </div>
+        `;
+        return;
+      }
+
+      adminGroupsListEl.innerHTML = groups
+        .map((g) => {
+          const enrolled = g.students.length;
+          const isFull = enrolled >= g.capacity;
+          const badgeClass = isFull
+            ? "bg-red-100 text-red-800 border border-red-200"
+            : "bg-emerald-100 text-[#14532d] border border-emerald-200";
+          const statusLabel = isFull ? "To‘la" : "Bo‘sh o‘rin bor";
+
+          const studentsMarkup =
+            g.students.length > 0
+              ? `<ul class="mt-2.5 divide-y divide-stone-100 border border-stone-200/80 rounded-xl bg-white overflow-hidden">
+                  ${g.students
+                    .map(
+                      (st, idx) => `
+                      <li class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                        <div class="truncate">
+                          <span class="font-semibold text-stone-500 mr-1.5">${idx + 1}.</span>
+                          <span class="font-semibold text-stone-800">${escapeHtml(st.fullName)}</span>
+                          <span class="text-stone-500 ml-1.5">${escapeHtml(st.phone)}</span>
+                        </div>
+                        <span class="text-[11px] text-stone-400 shrink-0">${escapeHtml(st.enrolledAt)}</span>
+                      </li>
+                    `
+                    )
+                    .join("")}
+                </ul>`
+              : `<p class="mt-2 text-xs text-stone-400 italic">Hozircha yozilgan o‘quvchilar yo‘q.</p>`;
+
+          return `
+            <article class="border border-stone-200 rounded-2xl p-4 bg-stone-50/60 space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-medium text-stone-500">${escapeHtml(g.course)}</div>
+                  <h3 class="text-base font-bold text-stone-900">${escapeHtml(g.name)}</h3>
+                  <div class="text-xs text-stone-600 mt-0.5">${escapeHtml(g.schedule)}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">
+                    ${statusLabel} • ${enrolled}/${g.capacity}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Sig'imni sozlash boshqaruvlari -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200/70">
+                <span class="text-xs font-semibold text-stone-600">Sig‘im limiti:</span>
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-action="dec-cap"
+                    data-group-id="${escapeHtml(g.id)}"
+                    ${g.capacity <= Math.max(1, enrolled) ? "disabled" : ""}
+                    class="w-8 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-sm text-stone-800 transition cursor-pointer"
+                    title="Sig‘imni 1 taga kamaytirish"
+                  >
+                    −
+                  </button>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-xs font-bold text-stone-800">
+                    ${g.capacity} o‘rin
+                  </span>
+                  <button
+                    type="button"
+                    data-action="inc-cap"
+                    data-group-id="${escapeHtml(g.id)}"
+                    class="w-8 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 font-bold text-sm text-stone-800 transition cursor-pointer"
+                    title="Sig‘imni 1 taga oshirish"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <!-- Yozilgan o'quvchilar ro'yxati -->
+              <div>
+                <div class="text-xs font-semibold text-stone-700">
+                  Yozilgan o‘quvchilar (${enrolled}):
+                </div>
+                ${studentsMarkup}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      // Sig'im o'zgartirish tugmalariga hodisa biriktirish
+      adminGroupsListEl.querySelectorAll("button[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const action = btn.getAttribute("data-action");
+          const groupId = btn.getAttribute("data-group-id");
+          const targetGroup = getGroupById(groupId);
+          if (!targetGroup) return;
+
+          if (action === "inc-cap") {
+            targetGroup.capacity += 1;
+          } else if (action === "dec-cap") {
+            const minAllowed = Math.max(1, targetGroup.students.length);
+            if (targetGroup.capacity > minAllowed) {
+              targetGroup.capacity -= 1;
+            }
+          }
+
+          saveGroups(groups);
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderSummaryBadges();
+      renderGroupSelect();
+      renderAdminGroups();
+      renderOutcome();
+    }
+
+    // Guruh tanlanganda metadata va xabar holatini yangilash
+    groupSelectEl.addEventListener("change", (e) => {
+      selectedGroupId = e.target.value;
+      renderGroupSelect();
+    });
+
+    // E01 Ariza yuborish logikasi (B01 biznes qoida)
+    enrollmentFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const fullName = studentNameInput.value.trim();
+      const normalizedPhone = normalizePhone(studentPhoneInput.value);
+      const group = getGroupById(selectedGroupId);
+
+      if (!fullName || normalizedPhone.length < 7) {
+        lastOutcome = {
+          type: "rejected",
+          reasonCode: "validation",
+          groupId: group?.id || "",
+          title: "Ma’lumotlar to‘liq emas",
+          reason: "Iltimos, o‘quvchi F.I.Sh. va to‘g‘ri telefon raqamini kiriting.",
+          nextActionText: "Maydonlarni to‘ldirib, qaytadan yuboring."
+        };
+        renderOutcome();
+        return;
+      }
+
+      if (!group) {
+        lastOutcome = {
+          type: "rejected",
+          reasonCode: "no-group",
+          groupId: "",
+          title: "Guruh tanlanmagan",
+          reason: "Tanlangan guruh topilmadi.",
+          nextActionText: "Mavjud guruhlardan birini tanlang."
+        };
+        renderOutcome();
+        return;
+      }
+
+      const isDuplicate = group.students.some(
+        (st) => normalizePhone(st.phone) === normalizedPhone
+      );
+
+      if (isDuplicate) {
+        lastOutcome = {
+          type: "rejected",
+          reasonCode: "duplicate",
+          groupId: group.id,
+          title: "Takroriy ariza sababli rad etildi",
+          reason: `${normalizedPhone} telefon raqami "${group.name}" guruhiga allaqachon ro‘yxatdan o‘tgan.`,
+          nextActionText: "Boshqa telefon raqami kiriting yoki bo‘sh o‘rinli boshqa guruhga o‘ting."
+        };
+        renderOutcome();
+        return;
+      }
+
+      if (group.students.length >= group.capacity) {
+        const altGroup = findAlternativeOpenGroup(group.id);
+        lastOutcome = {
+          type: "rejected",
+          reasonCode: "full",
+          groupId: group.id,
+          title: `Guruh to‘lgan (${group.students.length}/${group.capacity})`,
+          reason: `"${group.name}" (${group.schedule}) guruhida bo‘sh o‘rin qolmagan.`,
+          nextActionText: altGroup
+            ? `"${altGroup.name}" guruhiga o‘tib ro‘yxatdan o‘ting yoki formaga qayting.`
+            : "Boshqa guruh ochilishini kuting yoki admin panelida sig‘imni oshiring."
+        };
+        renderOutcome();
+        return;
+      }
+
+      // Ariza qabul qilinadi: o'quvchi guruhga qo'shiladi va saqlanadi
+      const nowTime = new Date().toLocaleTimeString("uz-UZ", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      group.students.push({
+        fullName,
+        phone: normalizedPhone,
+        enrolledAt: `Bugun • ${nowTime}`
+      });
+
+      saveGroups(groups);
+
+      lastOutcome = {
+        type: "approved",
+        studentName: fullName,
+        phone: normalizedPhone,
+        groupName: group.name,
+        schedule: group.schedule,
+        enrolled: group.students.length,
+        capacity: group.capacity
+      };
+
+      renderAll();
+    });
+
+    // E04 Yangi guruh qo'shish formasi
+    addGroupFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("newGroupName");
+      const scheduleInput = document.getElementById("newGroupSchedule");
+      const capacityInput = document.getElementById("newGroupCapacity");
+
+      const name = nameInput.value.trim();
+      const schedule = scheduleInput.value.trim();
+      const capacity = parseInt(capacityInput.value, 10);
+
+      if (!name || !schedule || Number.isNaN(capacity) || capacity < 1) {
+        addGroupFeedbackEl.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-800">
+            Guruh nomi, dars jadvali va kamida 1 ta sig‘im qiymatini kiriting.
+          </div>
+        `;
+        return;
+      }
+
+      const newGroup = {
+        id: `grp-${Date.now()}`,
+        course: "Maxsus kurs",
+        name,
+        schedule,
+        capacity,
+        students: []
+      };
+
+      groups.push(newGroup);
+      selectedGroupId = newGroup.id;
+      saveGroups(groups);
+
+      nameInput.value = "";
+      scheduleInput.value = "";
+      capacityInput.value = "5";
+      addGroupFeedbackEl.innerHTML = `
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#14532d]">
+          "${escapeHtml(name)}" guruhi muvaffaqiyatli qo‘shildi.
+        </div>
+      `;
+
+      renderAll();
+    });
+
+    // Demo ma'lumotlarni boshlang'ich holatga qaytarish
+    resetDemoBtnEl.addEventListener("click", () => {
+      groups = createInitialGroups();
+      selectedGroupId = groups[0].id;
+      lastOutcome = null;
+      addGroupFeedbackEl.innerHTML = "";
+      studentNameInput.value = "";
+      studentPhoneInput.value = "";
+      saveGroups(groups);
+      renderAll();
+    });
+
+    // Dastlabki render
+    renderAll();
+  </script>
+</body>
+</html>
